@@ -101,30 +101,13 @@ function ensure_wanted_bazel_version {
 ensure_wanted_bazel_version "${DV_BAZEL_VERSION}"
 
 ################################################################################
-# Abseil C++ (from source)
+# Abseil C++
 ################################################################################
-
-note_build_stage "Build and install abseil-cpp"
-
-ABSL_PIN="${ABSL_PIN:-29bf8085f3bf17b84d30e34b3d7ff8248fda404e}"
-
-if [[ -d /tmp/abseil-cpp-build ]]; then
-  rm -rf /tmp/abseil-cpp-build
-fi
-
-git clone https://github.com/abseil/abseil-cpp.git /tmp/abseil-cpp-build
-cd /tmp/abseil-cpp-build
-git checkout "${ABSL_PIN}"
-mkdir build && cd build
-cmake .. \
-  -DCMAKE_POSITION_INDEPENDENT_CODE=true \
-  -DCMAKE_INSTALL_PREFIX=/opt/homebrew \
-  -DCMAKE_CXX_STANDARD=17 \
-  -DABSL_PROPAGATE_CXX_STD=ON
-make -j"$(sysctl -n hw.ncpu)"
-sudo make install
-cd /tmp
-rm -rf /tmp/abseil-cpp-build
+#
+# The Bazel build consumes abseil via @com_google_absl//... (provided by
+# TensorFlow's WORKSPACE — see the comment at the top of this repo's WORKSPACE).
+# Nothing in this build references a system-installed abseil, so the previous
+# `sudo make install` to /opt/homebrew was unused. Skipped.
 
 # Install python runtime and test dependencies
 pip3 install -q absl-py parameterized

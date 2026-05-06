@@ -137,7 +137,11 @@ TF_LFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.g
 # shellcheck disable=SC2068
 if [[ "$(uname -s)" == "Darwin" ]]; then
   # macOS: use clang++, link against libtensorflow_framework.dylib,
-  # no _GLIBCXX_USE_CXX11_ABI (macOS uses libc++, not libstdc++)
+  # no _GLIBCXX_USE_CXX11_ABI (macOS uses libc++, not libstdc++).
+  # -Wno-invalid-specialization: libc++ in Apple/Homebrew clang 21+ marks
+  # std::is_signed etc. with [[no_specializations]]; TF 2.13's tsl/type_traits.h
+  # specializes them for tsl::qint8/quint8/etc. Silence the diagnostic so the
+  # historically-valid TF code keeps compiling.
   clang++ -std=c++17 -shared \
           deepvariant/stream_examples_kernel.cc  \
           deepvariant/stream_examples_ops.cc \
@@ -148,6 +152,7 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
           -isystem /opt/homebrew/include \
           ${TF_CFLAGS[@]} \
           ${TF_LFLAGS[@]} \
+          -Wno-invalid-specialization \
           -DEIGEN_MAX_ALIGN_BYTES=64 \
           -O2
 else

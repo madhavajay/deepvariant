@@ -22,7 +22,7 @@
 +    """Creates a symbolic link between src and out."""
 +    out = ctx.outputs.out
 +    src = ctx.attr.src.files.to_list()[0]
-+    cmd = "ln -f -r -s %s %s" % (src.path, out.path)
++    cmd = "/opt/homebrew/bin/gln -f -r -s %s %s" % (src.path, out.path)
 +    ctx.actions.run_shell(
 +        inputs = [src],
 +        outputs = [out],
